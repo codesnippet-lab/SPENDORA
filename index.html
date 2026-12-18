@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPENDORA — Know Your Money. Own Your Future.</title>
+    <meta
+      name="description"
+      content="SPENDORA is an interactive student expense tracker featuring a 3D financial orb, Chart.js analytics, smart budgeting, and personalized spending insights."
+    />
+    <meta property="og:title" content="SPENDORA — Know Your Money. Own Your Future." />
+    <meta
+      property="og:description"
+      content="Futuristic student expense tracker with interactive 3D visuals, analytics, and smart financial insights."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Futuristic Initial Loader -->
+    <div id="app-loader" class="app-loader" aria-hidden="true">
+      <div class="loader-core">
+        <div class="loader-ring loader-ring-outer"></div>
+        <div class="loader-ring loader-ring-inner"></div>
+        <svg class="loader-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path
+            d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z"
+            stroke="url(#loaderGrad)"
+            stroke-width="2.2"
+          />
+          <circle cx="18" cy="18" r="5" fill="url(#loaderGrad)" />
+          <defs>
+            <linearGradient id="loaderGrad" x1="5" y1="3" x2="31" y2="33" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#10B981" />
+              <stop offset="1" stop-color="#F59E0B" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <p class="loader-brand">SPENDORA</p>
+      <p class="loader-sub">Know your money. Own your future.</p>
+    </div>
+
+    <!-- Ambient Depth Background -->
+    <div class="ambient-stage" aria-hidden="true">
+      <canvas id="bg-particles-canvas" class="bg-particles"></canvas>
+      <div class="ambient-orb ambient-orb-violet" data-parallax="0.03"></div>
+      <div class="ambient-orb ambient-orb-cyan" data-parallax="-0.025"></div>
+      <div class="ambient-orb ambient-orb-indigo" data-parallax="0.018"></div>
+      <div class="ambient-grid"></div>
+    </div>
+
+    <!-- App Layout -->
+    <div class="app-shell">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+      <!-- Sidebar Navigation -->
+      <aside id="app-sidebar" class="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-header">
+          <a href="#overview" class="brand-lockup" data-nav-link="overview">
+            <span class="brand-glyph" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path
+                  d="M16 2.5L28 9.4V22.6L16 29.5L4 22.6V9.4L16 2.5Z"
+                  stroke="url(#brandGrad)"
+                  stroke-width="2"
+                />
+                <path
+                  d="M16 8.5L22.5 12.25V19.75L16 23.5L9.5 19.75V12.25L16 8.5Z"
+                  fill="url(#brandGrad)"
+                  fill-opacity="0.22"
+                  stroke="url(#brandGrad)"
+                  stroke-width="1.4"
+                />
+                <circle cx="16" cy="16" r="2.8" fill="#F59E0B" />
+                <defs>
+                  <linearGradient id="brandGrad" x1="4" y1="2.5" x2="28" y2="29.5" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#10B981" />
+                    <stop offset="1" stop-color="#F59E0B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </span>
+            <span class="brand-name">SPENDORA</span>
+          </a>
+          <button
+            id="sidebar-close-btn"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Close navigation menu"
+          >
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="nav-item is-active" type="button" data-view="overview">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Overview</span>
+          </button>
+          <button class="nav-item" type="button" data-view="transactions">
+            <i data-lucide="receipt-text"></i>
+            <span>Transactions</span>
+          </button>
+          <button class="nav-item" type="button" data-view="analytics">
+            <i data-lucide="bar-chart-3"></i>
+            <span>Analytics</span>
+          </button>
+          <button class="nav-item" type="button" data-view="budgets">
+            <i data-lucide="wallet"></i>
+            <span>Budgets</span>
+          </button>
+          <button class="nav-item" type="button" data-view="insights">
+            <i data-lucide="brain-circuit"></i>
+            <span>AI Insights</span>
+          </button>
+          <button class="nav-item" type="button" data-view="settings">
+            <i data-lucide="sliders-horizontal"></i>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-budget-card">
+            <div class="sidebar-budget-top">
+              <span class="sidebar-budget-label">Monthly Budget</span>
+              <span id="sidebar-budget-pct" class="mono-num">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="sidebar-budget-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <p id="sidebar-budget-sub" class="sidebar-budget-sub mono-num">$0 left</p>
+          </div>
+
+          <button id="sidebar-add-btn" class="btn btn-primary btn-full magnetic-btn" type="button">
+            <i data-lucide="plus"></i>
+            <span>Add Expense</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="main-column">
+        <!-- Top Navigation Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              id="mobile-menu-btn"
+              class="icon-btn mobile-only"
+              type="button"
+              aria-label="Open navigation menu"
+            >
+              <i data-lucide="menu"></i>
+            </button>
+            <div class="topbar-breadcrumb">
+              <span id="topbar-view-title" class="topbar-title">Overview</span>
+            </div>
+          </div>
+
+          <div class="topbar-search">
+            <i data-lucide="search" class="search-icon"></i>
+            <input
+              id="global-search-input"
+              type="search"
+              placeholder="Search expenses, categories, notes..."
+              aria-label="Search expenses"
+            />
+            <button
+              id="global-search-clear"
+              class="search-clear-btn"
+              type="button"
+              aria-label="Clear search"
+              hidden
+            >
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="notif-wrapper">
+              <button
+                id="notif-toggle-btn"
+                class="icon-btn"
+                type="button"
+                aria-label="Notifications"
+                aria-expanded="false"
+                aria-controls="notif-popover"
+              >
+                <i data-lucide="bell"></i>
+                <span id="notif-count-badge" class="notif-badge" hidden>0</span>
+              </button>
+              <div id="notif-popover" class="popover-panel" hidden role="dialog" aria-label="Spending alerts">
+                <div class="popover-header">
+                  <h3>Financial Alerts</h3>
+                  <button id="notif-dismiss-btn" class="text-btn" type="button">Mark read</button>
+                </div>
+                <div id="notif-list" class="notif-list"></div>
+              </div>
+            </div>
+
+            <button
+              id="theme-toggle-btn"
+              class="icon-btn"
+              type="button"
+              aria-label="Toggle dark and light theme"
+              title="Toggle theme"
+            >
+              <i data-lucide="sun" class="theme-icon-sun"></i>
+              <i data-lucide="moon" class="theme-icon-moon"></i>
+            </button>
+
+            <button id="profile-btn" class="profile-btn" type="button" aria-label="Open student profile settings">
+              <span id="profile-avatar" class="profile-avatar">A</span>
+              <span class="profile-meta">
+                <span id="profile-name-short" class="profile-name">Alex Rivera</span>
+                <span id="profile-major-short" class="profile-role">CS · Junior</span>
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Demo Banner (Shown when sample demo data is active) -->
+        <div id="demo-banner" class="demo-banner" hidden>
+          <div class="demo-banner-copy">
+            <i data-lucide="layers"></i>
+            <span>Showing sample student transactions so you can explore charts and insights immediately.</span>
+          </div>
+          <div class="demo-banner-actions">
+            <button id="demo-banner-clear-btn" class="btn btn-ghost btn-sm" type="button">
+              Clear Sample Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Viewport Content -->
+        <main id="main-content" class="main-content">
+          <!-- ==================== VIEW: OVERVIEW ==================== -->
+          <section id="view-overview" class="app-view is-active" aria-labelledby="overview-greeting">
+            <div class="overview-header-row">
+              <div>
+                <p id="overview-date" class="meta-line">Thursday, December 17</p>
+                <h1 id="overview-greeting" class="hero-greeting">Good evening, Alex</h1>
+                <p class="hero-tagline">Know your money. Own your future.</p>
+              </div>
+              <div class="overview-header-actions">
+                <button id="overview-insights-cta" class="btn btn-secondary magnetic-btn" type="button">
+                  <i data-lucide="brain-circuit"></i>
+                  <span>Where Did My Money Go?</span>
+                </button>
+                <button id="overview-add-cta" class="btn btn-primary magnetic-btn" type="button">
+                  <i data-lucide="plus"></i>
+                  <span>Log Expense</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Hero Grid: 3D Financial Orb + 4 KPI Tilt Cards -->
+            <div class="hero-grid">
+              <!-- 3D Financial Orb Centerpiece -->
+              <article class="glass-card orb-stage-card">
+                <div class="orb-stage-header">
+                  <div>
+                    <h2 class="card-title">Financial Activity Core</h2>
+                    <p id="orb-status-text" class="meta-line">Budget health · Balanced flow</p>
+                  </div>
+                  <div class="segmented-control" role="tablist" aria-label="3D Orb visualization mode">
+                    <button class="seg-btn is-active" type="button" data-orb-mode="pulse" role="tab" aria-selected="true">
+                      Pulse
+                    </button>
+                    <button class="seg-btn" type="button" data-orb-mode="orbit" role="tab" aria-selected="false">
+                      Orbit
+                    </button>
+                    <button class="seg-btn" type="button" data-orb-mode="calm" role="tab" aria-selected="false">
+                      Calm
+                    </button>
+                  </div>
+                </div>
+
+                <div id="orb-canvas-container" class="orb-canvas-container" aria-label="Interactive 3D financial orb"></div>
+
+                <div class="orb-stage-footer">
+                  <div class="orb-telemetry-item">
+                    <span class="telemetry-label">Monthly Utilization</span>
+                    <span id="orb-utilization-val" class="telemetry-val mono-num">0%</span>
+                  </div>
+                  <div class="orb-telemetry-item">
+                    <span class="telemetry-label">Top Category</span>
+                    <span id="orb-top-cat" class="telemetry-val">—</span>
+                  </div>
+                  <div class="orb-telemetry-item">
+                    <span class="telemetry-label">Drag to Rotate</span>
+                    <span id="orb-health-label" class="telemetry-val">Nominal</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 4 KPI Cards with 3D Tilt & Animated Counters -->
+              <div class="kpi-grid">
+                <article class="glass-card kpi-card tilt-card">
+                  <div class="kpi-head">
+                    <span class="kpi-label">This Month</span>
+                    <span class="kpi-icon kpi-icon-violet"><i data-lucide="credit-card"></i></span>
+                  </div>
+                  <div id="kpi-month-total" class="kpi-value mono-num">$0.00</div>
+                  <p id="kpi-month-meta" class="kpi-meta meta-line">0% of monthly budget</p>
+                </article>
+
+                <article class="glass-card kpi-card tilt-card">
+                  <div class="kpi-head">
+                    <span class="kpi-label">Today's Spending</span>
+                    <span class="kpi-icon kpi-icon-cyan"><i data-lucide="calendar-clock"></i></span>
+                  </div>
+                  <div id="kpi-today-total" class="kpi-value mono-num">$0.00</div>
+                  <p id="kpi-today-meta" class="kpi-meta meta-line">0 transactions today</p>
+                </article>
+
+                <article class="glass-card kpi-card tilt-card">
+                  <div class="kpi-head">
+                    <span class="kpi-label">Remaining Budget</span>
+                    <span class="kpi-icon kpi-icon-emerald"><i data-lucide="shield-check"></i></span>
+                  </div>
+                  <div id="kpi-remaining-total" class="kpi-value mono-num">$0.00</div>
+                  <p id="kpi-remaining-meta" class="kpi-meta meta-line">On track</p>
+                </article>
+
+                <article class="glass-card kpi-card tilt-card">
+                  <div class="kpi-head">
+                    <span class="kpi-label">Avg. Daily Spend</span>
+                    <span class="kpi-icon kpi-icon-amber"><i data-lucide="trending-up"></i></span>
+                  </div>
+                  <div id="kpi-daily-avg" class="kpi-value mono-num">$0.00</div>
+                  <p id="kpi-daily-meta" class="kpi-meta meta-line">Daily pace this month</p>
+                </article>
+              </div>
+            </div>
+
+            <!-- Budget Health Bar -->
+            <section class="glass-card budget-strip-card">
+              <div class="budget-strip-head">
+                <div>
+                  <h2 class="card-title">Monthly Budget Runway</h2>
+                  <p id="overview-budget-warning" class="meta-line">Calculating monthly allowance...</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" data-jump-view="budgets">
+                  <span>Adjust Budget</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+              <div class="progress-track progress-track-lg">
+                <div id="overview-budget-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="budget-strip-foot">
+                <span id="overview-budget-spent" class="mono-num">$0 spent</span>
+                <span id="overview-budget-cap" class="mono-num">$0 limit</span>
+              </div>
+            </section>
+
+            <!-- Overview Split: Charts + Recent Transactions -->
+            <div class="overview-split">
+              <article class="glass-card chart-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Spending by Category</h2>
+                    <p class="meta-line">Current month distribution</p>
+                  </div>
+                  <button class="text-btn" type="button" data-jump-view="analytics">Full Analytics</button>
+                </div>
+                <div class="overview-chart-wrap">
+                  <canvas id="overview-donut-chart"></canvas>
+                </div>
+                <div id="overview-donut-legend" class="donut-legend"></div>
+              </article>
+
+              <article class="glass-card chart-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">7-Day Momentum</h2>
+                    <p class="meta-line">Daily outflow over the past week</p>
+                  </div>
+                  <button class="text-btn" type="button" data-jump-view="analytics">View Trends</button>
+                </div>
+                <div class="overview-chart-wrap overview-bar-wrap">
+                  <canvas id="overview-weekly-chart"></canvas>
+                </div>
+              </article>
+            </div>
+
+            <!-- Recent Transactions -->
+            <section class="glass-card recent-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Transactions</h2>
+                  <p class="meta-line">Latest student expenses</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" data-jump-view="transactions">
+                  <span>View All</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+              <div id="overview-recent-list" class="tx-list"></div>
+            </section>
+          </section>
+
+          <!-- ==================== VIEW: TRANSACTIONS ==================== -->
+          <section id="view-transactions" class="app-view" aria-labelledby="tx-view-heading" hidden>
+            <div class="section-header-row">
+              <div>
+                <h1 id="tx-view-heading" class="section-title">Transactions</h1>
+                <p id="tx-summary-line" class="meta-line">Manage, search, and export your expenses</p>
+              </div>
+              <div class="section-actions">
+                <button id="export-csv-btn" class="btn btn-secondary" type="button">
+                  <i data-lucide="download"></i>
+                  <span>Export CSV</span>
+                </button>
+                <button id="tx-add-btn" class="btn btn-primary magnetic-btn" type="button">
+                  <i data-lucide="plus"></i>
+                  <span>Add Expense</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="glass-card filters-bar">
+              <div class="filter-search-box">
+                <i data-lucide="search"></i>
+                <input
+                  id="tx-search-input"
+                  type="search"
+                  placeholder="Filter by title or notes..."
+                  aria-label="Filter transactions by text"
+                />
+              </div>
+
+              <div class="filter-controls">
+                <label class="select-wrap">
+                  <span class="sr-only">Filter by month</span>
+                  <select id="tx-month-filter" aria-label="Filter by month">
+                    <option value="all">All Months</option>
+                  </select>
+                </label>
+
+                <label class="select-wrap">
+                  <span class="sr-only">Sort transactions</span>
+                  <select id="tx-sort-select" aria-label="Sort transactions">
+                    <option value="date-desc">Date: Newest First</option>
+                    <option value="date-asc">Date: Oldest First</option>
+                    <option value="amount-desc">Amount: High to Low</option>
+                    <option value="amount-asc">Amount: Low to High</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="tx-category-tabs" class="category-filter-bar" role="tablist" aria-label="Filter by category"></div>
+            </div>
+
+            <div class="glass-card tx-table-card">
+              <div id="tx-list-container"></div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW: ANALYTICS ==================== -->
+          <section id="view-analytics" class="app-view" aria-labelledby="analytics-heading" hidden>
+            <div class="section-header-row">
+              <div>
+                <h1 id="analytics-heading" class="section-title">Financial Analytics</h1>
+                <p class="meta-line">Interactive breakdowns powered by your recorded expenses</p>
+              </div>
+              <div class="section-actions">
+                <label class="select-wrap">
+                  <span class="sr-only">Select month for analytics</span>
+                  <select id="analytics-month-select" aria-label="Select month for analytics"></select>
+                </label>
+              </div>
+            </div>
+
+            <div class="analytics-grid">
+              <article class="glass-card chart-card analytics-wide">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Monthly Spending Trajectory</h2>
+                    <p class="meta-line">6-month spending curve vs. budget ceiling</p>
+                  </div>
+                </div>
+                <div class="chart-box chart-box-lg">
+                  <canvas id="analytics-monthly-chart"></canvas>
+                </div>
+              </article>
+
+              <article class="glass-card chart-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Category Share</h2>
+                    <p class="meta-line">Selected month breakdown</p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="analytics-donut-chart"></canvas>
+                </div>
+                <div id="analytics-donut-legend" class="donut-legend"></div>
+              </article>
+
+              <article class="glass-card chart-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Weekly Breakdown</h2>
+                    <p class="meta-line">Spending across weeks 1–5</p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="analytics-weekly-chart"></canvas>
+                </div>
+              </article>
+
+              <article class="glass-card chart-card analytics-wide">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Daily Expense Pulse</h2>
+                    <p class="meta-line">Day-by-day spending intensity for the selected month</p>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <canvas id="analytics-daily-chart"></canvas>
+                </div>
+              </article>
+            </div>
+
+            <section class="glass-card history-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Expense History</h2>
+                  <p class="meta-line">Chronological summary of past and current months</p>
+                </div>
+              </div>
+              <div id="monthly-history-table"></div>
+            </section>
+          </section>
+
+          <!-- ==================== VIEW: BUDGETS ==================== -->
+          <section id="view-budgets" class="app-view" aria-labelledby="budgets-heading" hidden>
+            <div class="section-header-row">
+              <div>
+                <h1 id="budgets-heading" class="section-title">Budget Management</h1>
+                <p class="meta-line">Control your monthly ceiling and category allowances</p>
+              </div>
+            </div>
+
+            <div class="budgets-top-grid">
+              <article class="glass-card budget-hero-card">
+                <h2 class="card-title">Monthly Overall Budget</h2>
+                <p class="meta-line">Adjust your total student budget target for the current month</p>
+
+                <form id="monthly-budget-form" class="budget-form">
+                  <div class="budget-input-group">
+                    <span id="budget-currency-prefix" class="currency-prefix">$</span>
+                    <input
+                      id="monthly-budget-input"
+                      type="number"
+                      min="10"
+                      step="10"
+                      required
+                      aria-label="Monthly budget amount"
+                    />
+                    <button class="btn btn-primary" type="submit">Update Budget</button>
+                  </div>
+                  <input
+                    id="monthly-budget-slider"
+                    type="range"
+                    min="100"
+                    max="5000"
+                    step="25"
+                    aria-label="Monthly budget slider"
+                  />
+                </form>
+
+                <div id="budget-alert-box" class="alert-banner" hidden>
+                  <i data-lucide="alert-triangle"></i>
+                  <span id="budget-alert-text"></span>
+                </div>
+              </article>
+
+              <article class="glass-card budget-meter-card">
+                <div class="budget-meter-stats">
+                  <div>
+                    <span class="telemetry-label">Spent This Month</span>
+                    <div id="budgets-spent-val" class="stat-lg mono-num">$0.00</div>
+                  </div>
+                  <div>
+                    <span class="telemetry-label">Remaining</span>
+                    <div id="budgets-rem-val" class="stat-lg mono-num">$0.00</div>
+                  </div>
+                  <div>
+                    <span class="telemetry-label">Consumption</span>
+                    <div id="budgets-pct-val" class="stat-lg mono-num">0%</div>
+                  </div>
+                </div>
+                <div class="progress-track progress-track-lg">
+                  <div id="budgets-main-bar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <p id="budgets-pace-note" class="meta-line">Loading spending pace...</p>
+              </article>
+            </div>
+
+            <section class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Category Budget Limits</h2>
+                  <p class="meta-line">Track and customize monthly caps per spending category</p>
+                </div>
+              </div>
+              <div id="category-budgets-grid" class="category-budgets-grid"></div>
+            </section>
+          </section>
+
+          <!-- ==================== VIEW: AI INSIGHTS ==================== -->
+          <section id="view-insights" class="app-view" aria-labelledby="insights-heading" hidden>
+            <div class="insights-hero glass-card">
+              <div class="insights-hero-copy">
+                <p class="kicker-text">On-Device Financial Intelligence</p>
+                <h1 id="insights-heading" class="section-title">Where Did My Money Go?</h1>
+                <p class="insights-desc">
+                  Run a real-time analysis of your local transaction history to uncover your highest spending
+                  categories, week-over-week anomalies, behavioral habits, and exact savings opportunities.
+                </p>
+              </div>
+              <div class="insights-hero-cta">
+                <button id="run-ai-insights-btn" class="btn btn-primary btn-lg magnetic-btn" type="button">
+                  <i data-lucide="sparkles"></i>
+                  <span>Analyze My Spending</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="ai-insights-panel" class="ai-insights-panel glass-card">
+              <div class="ai-panel-header">
+                <div class="ai-panel-title-group">
+                  <span class="ai-badge-icon"><i data-lucide="brain-circuit"></i></span>
+                  <div>
+                    <h2 class="card-title">SPENDORA Smart Briefing</h2>
+                    <p id="ai-briefing-timestamp" class="meta-line">Click "Analyze My Spending" to generate fresh insights</p>
+                  </div>
+                </div>
+                <button id="ai-reanalyze-btn" class="btn btn-ghost btn-sm" type="button">
+                  <i data-lucide="refresh-cw"></i>
+                  <span>Refresh Analysis</span>
+                </button>
+              </div>
+
+              <div id="ai-narrative-box" class="ai-narrative-box"></div>
+              <div id="ai-cards-grid" class="ai-cards-grid"></div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW: SETTINGS ==================== -->
+          <section id="view-settings" class="app-view" aria-labelledby="settings-heading" hidden>
+            <div class="section-header-row">
+              <div>
+                <h1 id="settings-heading" class="section-title">Settings &amp; Data</h1>
+                <p class="meta-line">Personalize your student profile, currency, appearance, and backups</p>
+              </div>
+            </div>
+
+            <div class="settings-grid">
+              <article class="glass-card">
+                <h2 class="card-title">Student Profile</h2>
+                <p class="meta-line">Displayed on your dashboard greeting and top bar</p>
+                <form id="profile-settings-form" class="settings-form">
+                  <div class="form-field">
+                    <label for="setting-name">Full Name</label>
+                    <input id="setting-name" type="text" maxlength="40" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="setting-major">University / Program</label>
+                    <input id="setting-major" type="text" maxlength="45" placeholder="e.g. CS · Junior" />
+                  </div>
+                  <div class="form-field">
+                    <label for="setting-currency">Currency Symbol</label>
+                    <select id="setting-currency">
+                      <option value="$">USD ($)</option>
+                      <option value="₹">INR (₹)</option>
+                      <option value="€">EUR (€)</option>
+                      <option value="£">GBP (£)</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Save Profile</button>
+                </form>
+              </article>
+
+              <article class="glass-card">
+                <h2 class="card-title">Appearance &amp; Experience</h2>
+                <p class="meta-line">Switch between midnight obsidian dark and crisp daylight mode</p>
+                <div class="setting-row">
+                  <div>
+                    <strong>Color Theme</strong>
+                    <p class="meta-line">Saved automatically in your browser</p>
+                  </div>
+                  <button id="settings-theme-btn" class="btn btn-secondary" type="button">
+                    <i data-lucide="contrast"></i>
+                    <span id="settings-theme-label">Switch to Light Mode</span>
+                  </button>
+                </div>
+
+                <hr class="hairline-divider" />
+
+                <h2 class="card-title">Demo &amp; Storage Management</h2>
+                <p class="meta-line">All data is stored locally in localStorage — no account or server required</p>
+                <div class="settings-btn-stack">
+                  <button id="settings-export-csv-btn" class="btn btn-secondary" type="button">
+                    <i data-lucide="file-spreadsheet"></i>
+                    <span>Export All Expenses (CSV)</span>
+                  </button>
+                  <button id="settings-export-json-btn" class="btn btn-secondary" type="button">
+                    <i data-lucide="download"></i>
+                    <span>Download JSON Backup</span>
+                  </button>
+                  <button id="settings-load-demo-btn" class="btn btn-ghost" type="button">
+                    <i data-lucide="database"></i>
+                    <span>Load Sample Student Data</span>
+                  </button>
+                  <button id="settings-clear-all-btn" class="btn btn-danger" type="button">
+                    <i data-lucide="trash-2"></i>
+                    <span>Clear All Expenses</span>
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT EXPENSE ==================== -->
+    <div id="expense-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+      <div class="modal-card glass-card">
+        <div class="modal-header">
+          <h2 id="expense-modal-title" class="card-title">Add Expense</h2>
+          <button id="expense-modal-close" class="icon-btn" type="button" aria-label="Close modal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <form id="expense-form" class="expense-form" novalidate>
+          <input id="expense-id-input" type="hidden" />
+
+          <div class="form-field">
+            <label for="expense-title-input">Expense Title</label>
+            <input
+              id="expense-title-input"
+              type="text"
+              placeholder="e.g. Campus Coffee & Bagel"
+              maxlength="80"
+              required
+            />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="expense-amount-input">Amount (<span id="modal-currency-sym">$</span>)</label>
+              <input
+                id="expense-amount-input"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="expense-date-input">Date</label>
+              <input id="expense-date-input" type="date" required />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="expense-category-input">Category</label>
+            <select id="expense-category-input" required>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Education">Education</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Health">Health</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="expense-notes-input">Notes (Optional)</label>
+            <textarea
+              id="expense-notes-input"
+              rows="2"
+              maxlength="200"
+              placeholder="Split with roommates, semester textbook, etc."
+            ></textarea>
+          </div>
+
+          <p id="expense-form-error" class="form-error" hidden></p>
+
+          <div class="modal-footer">
+            <button id="expense-modal-cancel" class="btn btn-ghost" type="button">Cancel</button>
+            <button id="expense-modal-submit" class="btn btn-primary" type="submit">Save Expense</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMATION ==================== -->
+    <div id="confirm-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-card modal-card-sm glass-card">
+        <div class="modal-header">
+          <h2 id="confirm-modal-title" class="card-title">Confirm Action</h2>
+          <button id="confirm-modal-close" class="icon-btn" type="button" aria-label="Close confirmation">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <p id="confirm-modal-message" class="confirm-message"></p>
+        <div class="modal-footer">
+          <button id="confirm-cancel-btn" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="confirm-accept-btn" class="btn btn-danger" type="button">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/src/js/main.js"></script>
+  </body>
+</html>
